@@ -3,38 +3,34 @@ import type { EducationItem } from "@/lib/types";
 export const education: EducationItem[] = [
   {
     institution: "Universitas Gadjah Mada",
-    degree: "MCS (Master of Computer Science)",
+    degree: "Master of Computer Science",
     period: "2024 — 2026",
-    location: "Yogyakarta",
-    description:
-      "Master's program focused on research and strengthening computer science fundamentals.",
-    highlights: [
-      "Completed master's degree",
-      "Advanced systems and software engineering focus"
-    ],
-    focus: ["Computer Science", "Systems", "Software Engineering"]
+    location: "Yogyakarta, Indonesia",
+    description: "",
+    highlights: [],
   },
   {
     institution: "Indonesian Computer University",
-    degree: "Informatics Engineering",
+    degree: "Bachelor of Informatics Engineering",
     period: "2015 — 2020",
-    location: "Bandung",
-    description:
-      "Undergraduate program focused on software engineering and system development.",
-    highlights: [
-      "Completed Informatics Engineering program",
-      "Built strong software engineering fundamentals"
-    ],
-    focus: ["Software Engineering", "Databases", "Programming"]
+    location: "Bandung, Indonesia",
+    description: "",
+    highlights: [],
+  },
+];
+
+export const certifications = [
+  { title: "TOEFL", detail: "Score 513" },
+  {
+    title: "Telkom PCC",
+    detail: "Expertise Competency Certificate ICT — Junior Mobile Programming",
   },
   {
-    institution: "SMAN 26 Bandung",
-    degree: "Senior High School",
-    period: "2012 — 2015",
-    location: "Bandung",
-    description:
-      "High school education with a foundation in science and technology.",
-    highlights: ["Graduated from SMAN 26 Bandung"],
-    focus: ["Science", "Technology"]
-  }
+    title: "Cisco CCNA 1",
+    detail: "Routing and Switching: Introduction to Network",
+  },
+  {
+    title: "Cisco CCNA 2",
+    detail: "Routing and Switching: Routing and Switching Essentials",
+  },
 ];

@@ -8,19 +8,21 @@ import { Hero } from "@/components/hero";
 import { Navbar } from "@/components/navbar";
 import { Projects } from "@/components/projects";
 import { Skills } from "@/components/skills";
-import { Spotlight } from "@/components/spotlight";
+import "./portfolio.css";
 
 export default function HomePage() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <Spotlight />
+    <div className="pixel-portfolio">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <Navbar />
-      <main className="relative">
+      <main id="main-content">
         <Hero />
         <About />
-        <Skills />
         <Projects />
         <Experience />
+        <Skills />
         <Education />
         <Contact />
       </main>

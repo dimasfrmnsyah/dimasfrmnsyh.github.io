@@ -1,17 +1,13 @@
 export const heroHighlights = [
-  "End-to-end delivery",
-  "API & service development",
-  "System security mindset"
+  "Fullstack development",
+  "Backend & APIs",
+  "AI integration",
 ];
-
 export const heroTechStack = [
-  "PHP",
   "Node.js",
+  "NestJS",
   "Golang",
-  "Laravel",
-  "CodeIgniter",
+  "React",
   "Next.js",
-  "MySQL",
-  "PostgreSQL",
-  "MongoDB"
+  "Angular",
 ];

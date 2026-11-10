@@ -1,164 +1,126 @@
 "use client";
-
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect } from "react";
-import { motion } from "framer-motion";
-import { ExternalLink, Github, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/types";
-import { cn } from "@/lib/utils";
-
 export function ProjectModal({
   project,
-  onClose
+  onClose,
 }: {
   project: Project;
   onClose: () => void;
 }) {
-  const highlightText =
-    project.highlights && project.highlights.length > 0
-      ? project.highlights.join(" · ")
-      : "Outcome-driven delivery";
+  const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const original = document.body.style.overflow;
+    const dialog = ref.current;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    dialog?.showModal();
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = original;
+      dialog?.close();
+      document.body.style.overflow = overflow;
+      previousFocus?.focus();
     };
   }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
   return (
-    <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      className="pixel-dialog"
+      ref={ref}
       aria-labelledby="project-title"
-      onClick={onClose}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], [tabindex="0"]',
+        );
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            onClose();
+        }
+      }}
     >
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 24, scale: 0.98 }}
-        transition={{ duration: 0.35 }}
-        onClick={(event) => event.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border/10 bg-background/90"
-      >
-        <div className="relative">
-          <Image
-            src={project.image}
-            alt={project.title}
-            width={960}
-            height={600}
-            className={cn("h-64 w-full object-cover", project.imageClassName)}
-          />
-          <button
-            onClick={onClose}
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-border/10 bg-panelStrong/80 text-foreground"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
+      <div className="dialog-bar">
+        <span>PROJECT DETAILS</span>
+        <button
+          autoFocus
+          type="button"
+          onClick={onClose}
+          aria-label="Close project details"
+        >
+          ×
+        </button>
+      </div>
+      <div className="dialog-content">
+        <p className="eyebrow">{project.category}</p>
+        <h2 id="project-title">{project.title}</h2>
+        <p>{project.description}</p>
+        <p>
+          <strong>Role:</strong> {project.role}
+        </p>
+        <div className="tags">
+          {project.stack.map((s) => (
+            <span key={s}>{s}</span>
+          ))}
         </div>
-        <div className="space-y-6 p-8">
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-cyan-300/70">
-              {project.category}
-            </p>
-            <h3
-              id="project-title"
-              className="mt-3 text-2xl font-semibold text-foreground"
+        <h3>PROJECT FEATURES</h3>
+        <ul>
+          {project.features.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+        {project.highlights && (
+          <p className="project-highlight">{project.highlights.join(" · ")}</p>
+        )}
+        <div className="button-row">
+          {project.links.demo && (
+            <a
+              className="pixel-button"
+              href={project.links.demo}
+              target="_blank"
+              rel="noreferrer"
             >
-              {project.title}
-            </h3>
-            <p className="mt-3 text-sm text-muted">
-              {project.description}
-            </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border/10 bg-panel/70 p-4">
-              <p className="text-xs uppercase tracking-[0.3em] text-foreground/60">
-                Role
-              </p>
-              <p className="mt-2 text-sm font-semibold text-foreground">
-                {project.role}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/10 bg-panel/70 p-4">
-              <p className="text-xs uppercase tracking-[0.3em] text-foreground/60">
-                Highlights
-              </p>
-              <p className="mt-2 text-sm font-semibold text-foreground">
-                {highlightText}
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-foreground/60">
-              Key Features
-            </p>
-            <ul className="mt-3 grid gap-2 text-sm text-muted">
-              {project.features.map((feature) => (
-                <li key={feature} className="flex items-start gap-2">
-                  <span className="mt-1 h-2 w-2 rounded-full bg-cyan-300" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-foreground/60">
-              Tech Stack
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full border border-border/10 bg-panel/70 px-3 py-1 text-xs text-muted"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            {project.links.demo ? (
-              <Link
-                href={project.links.demo}
-                target="_blank"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-900"
-              >
-                Live Demo
-                <ExternalLink className="h-4 w-4" />
-              </Link>
-            ) : null}
-            {project.links.github ? (
-              <Link
-                href={project.links.github}
-                target="_blank"
-                className="inline-flex items-center gap-2 rounded-full border border-border/10 bg-panel/70 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground"
-              >
-                GitHub
-                <Github className="h-4 w-4" />
-              </Link>
-            ) : null}
-          </div>
+              VISIT WEBSITE ↗
+            </a>
+          )}
+          {project.links.github && (
+            <a
+              className="pixel-button secondary"
+              href={project.links.github}
+              target="_blank"
+              rel="noreferrer"
+            >
+              SOURCE CODE ↗
+            </a>
+          )}
+          <a
+            className="text-link"
+            href={project.image}
+            target="_blank"
+            rel="noreferrer"
+          >
+            VIEW ORIGINAL SCREENSHOT ↗
+          </a>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </dialog>
   );
 }

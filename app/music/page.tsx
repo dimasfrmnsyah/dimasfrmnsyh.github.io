@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   description: "Secret music route with a karaoke-style synced lyrics player.",
   robots: {
     index: false,
-    follow: false
-  }
+    follow: false,
+  },
 };
 
 export default function MusicPage() {
@@ -25,13 +25,25 @@ export default function MusicPage() {
               hidden feature
             </p>
             <p className="mt-2 max-w-xl text-sm leading-7 text-white/60">
-              Route ini sengaja tidak dimasukkan ke navbar. Aksesnya langsung lewat
-              URL <span className="font-mono text-cyan-200">/music</span>.
+              Route ini sengaja tidak dimasukkan ke navbar. Aksesnya langsung
+              lewat URL <span className="font-mono text-cyan-200">/music</span>.
             </p>
           </div>
         </div>
 
-        <KaraokePlayer track={secretTrack} />
+        {secretTrack ? (
+          <KaraokePlayer track={secretTrack} />
+        ) : (
+          <section className="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <h1 className="text-2xl font-semibold">Musik belum tersedia</h1>
+            <p className="mt-3 text-white/70">
+              Belum ada lagu yang tersedia untuk diputar.
+            </p>
+            <a className="mt-6 inline-block underline" href="/">
+              Kembali ke portofolio
+            </a>
+          </section>
+        )}
       </Container>
     </main>
   );
